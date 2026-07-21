@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול איוש מוקד 101 - מד"א</title>
+
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 15px; direction: rtl; }
+        .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        h2, h3 { margin-top: 0; color: #d32f2f; }
+        label { font-weight: bold; display: block; margin-top: 10px; }
+        input, select, button { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+        button { background: #d32f2f; color: white; border: none; font-weight: bold; margin-top: 15px; cursor: pointer; }
+        .row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; }
+        .row input { width: 80px; text-align: center; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+        .badge-danger { background: #ffebee; color: #c62828; }
+        .badge-success { background: #e8f5e9; color: #2e7d32; }
+        .badge-warning { background: #fff3e0; color: #ef6c00; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+    <h2>🔐 התחברות מבצע</h2>
+    <label>שם המבצע:</label>
+    <input type="text" id="username" placeholder="הכנס שם מלא...">
+    <button onclick="login()">התחבר למערכת</button>
+</div>
+
+<div class="card" id="appCard" style="display:none;">
+    <h3>📊 ניהול משמרת - מוקד 101</h3>
+    <p>מבצע מחובר: <b id="userDisplay"></b></p>
+    
+    <label>תאריך:</label>
+    <input type="date" id="shiftDate" onchange="updateForm()">
+    
+    <label>סוג יום:</label>
+    <select id="dayType" onchange="updateForm()">
+        <option value="weekday">יום חול</option>
+        <option value="friday">יום שישי</option>
+        <option value="saturday">יום שבת</option>
+    </select>
+
+    <label>משמרת:</label>
+    <select id="shiftKey" onchange="updateForm()">
+        <option value="morning">בוקר</option>
+        <option value="evening">ערב</option>
+        <option value="night">לילה</option>
+    </select>
+
+    <h4>פריסת תורנים לפי מרחבים:</h4>
+    <div id="regionsList"></div>
+
+    <button onclick="generateReport()">📋 הפק סיכום ל-WhatsApp / העתקה</button>
+</div>
+
+<div class="card" id="reportCard" style="display:none;">
+    <h3>📝 סיכום יומי שנרשם</h3>
+    <pre id="reportText" style="white-space: pre-wrap; background: #eee; padding: 10px; border-radius: 6px;"></pre>
+    <button onclick="copyReport()">העתק טקסט</button>
+</div>
+
+<script>
+const STANDARDS = {
+    weekday: {
+        morning: { גליל:3, חוף:4, שרון:3, ירושלים:5, לכיש:4, דן:1, ירקון:1, איילון:1, נגב:0, שמיים:2 },
+        evening: { גליל:2, חוף:4, שרון:3, ירושלים:5, לכיש:4, דן:1, ירקון:1, איילון:2, נגב:1, שמיים:2 },
+        night: { גליל:3, חוף:4, שרון:2, ירושלים:4, לכיש:3, דן:1, ירקון:1, איילון:2, נגב:0, שמיים:2 }
+    },
+    friday: {
+        morning: { גליל:3, חוף:4, שרון:3, ירושלים:4, לכיש:4, דן:1, ירקון:2, איילון:2, נגב:1, שמיים:0 },
+        evening: { גליל:2, חוף:4, שרון:3, ירושלים:4, לכיש:4, דן:1, ירקון:2, איילון:2, נגב:1, שמיים:0 },
+        night: { גליל:3, חוף:4, שרון:2, ירושלים:4, לכיש:3, דן:1, ירקון:1, איילון:2, נגב:0, שמיים:2 }
+    },
+    saturday: {
+        morning: { גליל:3, חוף:4, שרון:3, ירושלים:4, לכיש:4, דן:1, ירקון:2, איילון:2, נגב:0, שמיים:0 },
+        evening: { גליל:2, חוף:4, שרון:3, ירושלים:4, לכיש:4, דן:3, ירקון:3, איילון:3, נגב:1, שמיים:0 },
+        night: { גליל:3, חוף:4, שרון:2, ירושלים:4, לכיש:3, דן:2, ירקון:1, איילון:2, נגב:1, שמיים:0 }
+    }
+};
+
+let currentUser = "";
+
+function login() {
+    const name = document.getElementById("username").value.trim();
+    if (!name) return alert("נא להזין שם מבצע");
+    currentUser = name;
+    document.getElementById("userDisplay").innerText = currentUser;
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("appCard").style.display = "block";
+    
+    document.getElementById("shiftDate").valueAsDate = new Date();
+    updateForm();
+}
+
+function updateForm() {
+    const dayType = document.getElementById("dayType").value;
+    const shiftKey = document.getElementById("shiftKey").value;
+    const std = STANDARDS[dayType][shiftKey];
+    
+    const container = document.getElementById("regionsList");
+    container.innerHTML = "";
+
+    for (let reg in std) {
+        const req = std[reg];
+        container.innerHTML += `
+            <div class="row">
+                <div>
+                    <b>${reg}</b> <small>(תקן: ${req})</small>
+                </div>
+                <input type="number" id="reg_${reg}" value="${req}" min="0" onchange="calculate()">
+            </div>
+        `;
+    }
+}
+
+function generateReport() {
+    const dayType = document.getElementById("dayType").value;
+    const shiftKey = document.getElementById("shiftKey").value;
+    const date = document.getElementById("shiftDate").value;
+    const std = STANDARDS[dayType][shiftKey];
+
+    let summary = `🚨 *דיווח איוש - מוקד 101*\n`;
+    summary += `📅 תאריך: ${date} | משמרת: ${shiftKey}\n`;
+    summary += `👤 רשם: ${currentUser}\n\n`;
+    summary += `*חריגות وحוסרים:*\n`;
+
+    let totalReq = 0, totalAct = 0, shortages = 0;
+
+    for (let reg in std) {
+        const req = std[reg];
+        const act = parseInt(document.getElementById(`reg_${reg}`).value) || 0;
+        const diff = act - req;
+
+        totalReq += req;
+        totalAct += act;
+
+        if (diff < 0) {
+            summary += `❌ מרחב ${reg}: חוסר של ${Math.abs(diff)} תורנים (פועל ${act}/${req})\n`;
+            shortages++;
+        }
+    }
+
+    if (shortages === 0) summary += `✅ אין חוסרים! איוש מלא לפי התקן.\n`;
+
+    summary += `\n📊 *סה"כ ארצי:* ${totalAct}/${totalReq} תורנים פעילים.`;
+
+    document.getElementById("reportText").innerText = summary;
+    document.getElementById("reportCard").style.display = "block";
+}
+
+function copyReport() {
+    const text = document.getElementById("reportText").innerText;
+    navigator.clipboard.writeText(text);
+    alert("הסיכום הועתק! ניתן להדביק ב-WhatsApp");
+}
+</script>
+
+</body>
+</html>
