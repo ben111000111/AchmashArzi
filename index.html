@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>תקן 101 · ניהול איוש ארצי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --faint: #94a3b8;
+    --line: #e2e8f0;
+    --brand: #c53030; /* אדום רך ומעודן יותר */
+    
+    /* צבעי סטטוס מעודכנים ורכים */
+    --short: #c53030;
+    --short-bg: #fff5f5;
+    --surp: #2b6cb0;
+    --surp-bg: #ebf8ff;
+    --bal: #2f855a;
+    --bal-bg: #f0fff4;
+    
+    --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03);
+    --r: 12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Assistant',-apple-system,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:'Rubik',sans-serif;margin:0;letter-spacing:-.01em}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+  .num{font-variant-numeric:tabular-nums}
+  .hidden{display:none!important}
+
+  .screen{min-height:100vh;display:grid;place-items:center;padding:22px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);width:100%;max-width:420px;padding:30px}
+  .mark{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .mark .dot{width:40px;height:40px;border-radius:11px;background:var(--brand);display:grid;place-items:center;color:#fff;font-family:'Rubik';font-weight:800;font-size:15px}
+  .mark .t{font-family:'Rubik';font-weight:700;font-size:18px;line-height:1.1}
+  .mark .s{color:var(--muted);font-size:13px}
+  label.fld{display:block;font-weight:600;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:16px}
+  input:focus,select:focus,textarea:focus{outline:2px solid #cbd5e1;border-color:#94a3b8;background:#fff}
+  textarea{resize:vertical;min-height:60px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+  .btn--primary{background:var(--brand);color:#fff}.btn--primary:active{filter:brightness(.92)}
+  .btn--ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .btn--export{background:#334155;color:#fff}
+  .btn--block{width:100%}.btn--sm{padding:6px 12px;font-size:13px}
+
+  .topbar{position:sticky;top:0;z-index:20;background:#1e293b;color:#f8fafc;padding:0 14px;display:flex;align-items:center;gap:10px;height:56px}
+  .topbar .dot{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-family:'Rubik';font-weight:800;font-size:12px}
+  .topbar .title{font-family:'Rubik';font-weight:700;font-size:15px;line-height:1}
+  .topbar .title small{display:block;color:#94a3b8;font-weight:500;font-size:11px;margin-top:2px}
+  .spacer{flex:1}
+  .userchip{display:flex;align-items:center;gap:8px;background:#334155;border:1px solid #475569;padding:5px 8px 5px 11px;border-radius:999px;font-size:13px}
+  .userchip .av{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;font-family:'Rubik'}
+  .lo{background:#334155;border:1px solid #475569;color:#e2e8f0;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600}
+
+  .live-clock-bar {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    font-family: 'Rubik', sans-serif;
+  }
+  .live-clock-bar .clock { color: #38bdf8; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* באנר משמרת נוכחית בולט */
+  .current-shift-banner {
+    background: #e2e8f0;
+    border-right: 4px solid var(--brand);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .current-shift-banner .badge {
+    background: var(--brand);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .view-selector {
+    display: flex;
+    gap: 4px;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .view-selector button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .view-selector button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+
+  .wrap{max-width:680px;margin:0 auto;padding:14px 12px 44px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+  .selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .htitle{display:flex;align-items:center;justify-content:space-between;margin:0 2px 9px}
+  .htitle h4{font-size:14px}
+  .hours{display:flex;gap:6px}
+  .hourcard{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px 4px;text-align:center;cursor:pointer;transition:all .15s ease;position:relative}
+  
+  /* הדגשת השעה הפעילה כעת */
+  .hourcard.is-now {
+    border: 2px solid var(--brand);
+    background: #fff5f5;
+  }
+  .hourcard.on {
+    background: #1e293b;
+    color: #fff;
+    border-color: #1e293b;
+  }
+  .hourcard.on .rq { color: #94a3b8; }
+  .hourcard .hh{font-family:'Rubik';font-weight:800;font-size:14px}
+  .hourcard .rq{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .now-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+  .summary{background:#1e293b;color:#fff;border-radius:var(--r);padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .summary .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:11px}
+  .summary .top h3{font-size:14px;color:#cbd5e1;font-weight:600}
+  .summary .top h3 b{color:#fff;font-family:'Rubik'}
+  .summary .fillpct{font-family:'Rubik';font-weight:800;font-size:24px}
+  .track{height:10px;background:#334155;border-radius:99px;overflow:hidden;display:flex}
+  .track>i{height:100%;display:block}
+  .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}
+  .sgrid .b{background:#334155;border-radius:10px;padding:9px 8px;text-align:center}
+  .sgrid .b .n{font-family:'Rubik';font-weight:700;font-size:19px;line-height:1}
+  .sgrid .b .l{font-size:10.5px;color:#94a3b8;margin-top:3px}
+  .sgrid .b.sh .n{color:#feb2b2}.sgrid .b.su .n{color:#90cdf4}
+
+  .rhead{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px}
+  .rhead h4{font-size:15px}
+  .rrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .rrow:last-child{border-bottom:none}
+  .rname{font-family:'Rubik';font-weight:700;font-size:15px}
+  .rfield{text-align:center}
+  .rfield span{display:block;font-size:10px;color:var(--faint);margin-bottom:3px;font-weight:600}
+  .rfield .reqval{font-family:'Rubik';font-weight:700;font-size:16px;min-width:30px}
+  .rfield .reinftag{font-size:10px;color:var(--brand);background:var(--short-bg);padding:2px 6px;border-radius:4px;font-weight:700;margin-top:2px;display:inline-block}
+  .rfield input{width:62px;text-align:center;padding:8px 4px;font-size:16px}
+
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:6px 9px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap}
+  .chip.short{background:var(--short-bg);color:var(--short)}
+  .chip.surp{background:var(--surp-bg);color:var(--surp)}
+  .chip.bal{background:var(--bal-bg);color:var(--bal)}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  pre.report{white-space:pre-wrap;background:#0f172a;color:#f8fafc;padding:14px;border-radius:12px;font-size:13.5px;line-height:1.7;font-family:'Assistant',sans-serif;margin:0 0 12px;max-height:340px;overflow:auto}
+
+  /* תצוגת טבלה שבועית/חודשית */
+  .agg-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .agg-table th, .agg-table td { border: 1px solid var(--line); padding: 8px; text-align: center; }
+  .agg-table th { background: var(--surface-2); font-family: 'Rubik'; font-weight: 700; }
+
+  #toasts{position:fixed;bottom:16px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none}
+  .toast{background:#1e293b;color:#f8fafc;padding:11px 18px;border-radius:10px;font-size:14px;box-shadow:var(--shadow);border-inline-start:3px solid var(--brand)}
+  .toast.ok{border-color:var(--bal)}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen">
+  <div class="panel">
+    <div class="mark"><div class="dot">101</div>
+      <div><div class="t">תקן 101 · איוש ארצי</div><div class="s">חוסרים ועודפים לפי שעת בדיקה</div></div></div>
+    <label class="fld" for="username">שם המבצע / התורן</label>
+    <input type="text" id="username" placeholder="שם מלא…" autocomplete="off" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn btn--primary btn--block" style="margin-top:16px" onclick="login()">כניסה למערכת</button>
+    <div class="hint" id="loginHint"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="dot">101</div>
+    <div class="title">תקן 101<small>איוש ארצי</small></div>
+    <div class="spacer"></div>
+    <div class="userchip"><span class="av" id="uav">?</span><span id="uname">—</span></div>
+    <button class="lo" onclick="logout()">יציאה</button>
+  </div>
+
+  <div class="live-clock-bar">
+    <span id="liveDate">זמן טוען…</span>
+    <span class="clock" id="liveTime">00:00:00</span>
+  </div>
+
+  <div class="wrap">
+    
+    <!-- בורר תצוגות (יומי / שבועי / חודשי) -->
+    <div class="view-selector">
+      <button id="btnViewDaily" class="active" onclick="switchView('daily')">יומי</button>
+      <button id="btnViewWeekly" onclick="switchView('weekly')">שבועי</button>
+      <button id="btnViewMonthly" onclick="switchView('monthly')">חודשי</button>
+    </div>
+
+    <!-- באנר מבהיר את המשמרת העכשווית -->
+    <div class="current-shift-banner" id="currentShiftBanner">
+      <span>משמרת אליה שייכים עכשיו: <b id="currentShiftText">—</b></span>
+      <span class="badge">עכשיו</span>
+    </div>
+
+    <section id="viewDaily">
+      <div class="card">
+        <div class="selectors">
+          <div><label class="fld" for="shiftDate">תאריך</label><input type="date" id="shiftDate" onchange="onDate()"></div>
+          <div><label class="fld" for="dayType">סוג יום</label>
+            <select id="dayType" onchange="onDay()">
+              <option value="weekday">יום חול</option><option value="friday">יום שישי</option><option value="saturday">שבת</option>
+            </select></div>
+        </div>
+        <div class="htitle" style="margin-top:14px"><h4>שעת בדיקה</h4></div>
+        <div class="hours" id="hours"></div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="card">
+        <div class="rhead"><h4>פריסה לפי מרחבים</h4>
+          <button class="btn btn--ghost btn--sm" onclick="resetActuals()">איפוס</button></div>
+        <div id="regionsList"></div>
+      </div>
+
+      <div class="card">
+        <label class="fld" for="note" style="margin-top:0">הערות</label>
+        <textarea id="note" placeholder="חוסרים מיוחדים, כיסויים, אירועים…" oninput="saveDraft()"></textarea>
+        
+        <div class="actions">
+          <button class="btn btn--primary" onclick="generateReport()">הפקת דיווח</button>
+          <button class="btn btn--ghost" onclick="copyReport()">העתקה ל-WhatsApp</button>
+        </div>
+        <div class="actions">
+          <button class="btn btn--export" onclick="exportExcel()">📊 יצוא לאקסל</button>
+          <button class="btn btn--export" onclick="exportPDF()">📄 יצוא ל-PDF</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="reportCard">
+        <div class="rhead"><h4>דיווח שהופק</h4></div>
+        <pre class="report" id="reportText"></pre>
+        <button class="btn btn--primary btn--block" onclick="copyReport()">העתקה ל-WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- תצוגה מרוכזת (שבועית / חודשית) -->
+    <section id="viewAggregated" class="hidden">
+      <div class="card">
+        <h4 id="aggTitle">סיכום מרוכז</h4>
+        <div id="aggContent"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const REGIONS=['גליל','חוף','שרון','ירושלים','לכיש','דן','ירקון','איילון','נגב','שמיים'];
+
+const STD={
+  weekday:{גליל:[3,3,2,0],חוף:[4,4,4,2],שרון:[2,3,3,0],ירושלים:[4,5,5,3],לכיש:[3,4,4,2],
+           דן:[1,1,1,0],ירקון:[1,1,1,1],איילון:[2,1,2,1],נגב:[0,0,1,1],שמיים:[2,2,2,2]},
+  friday:{גליל:[3,3,2,0],חוף:[4,4,4,0],שרון:[2,3,3,0],ירושלים:[4,4,4,0],לכיש:[3,4,4,0],
+          דן:[1,1,1,2],ירקון:[1,2,2,1],איילון:[2,2,2,1],נגב:[0,1,1,1],שמיים:[2,0,0,0]},
+  saturday:{גליל:[3,3,2,0],חוף:[4,4,4,0],שרון:[2,3,3,0],ירושלים:[4,4,4,1],לכיש:[3,4,4,0],
+            דן:[2,1,3,0],ירקון:[1,2,3,0],איילון:[2,2,3,0],נגב:[1,0,1,0],שמיים:[0,0,0,0]}
+};
+
+const HOURS=['07:00','12:00','15:00','20:00','23:00'];
+const HOUR_BANDS={'07:00':['m'],'12:00':['m','r'],'15:00':['e','r'],'20:00':['e'],'23:00':['n']};
+const HOUR_NAMES={'07:00':'בוקר','12:00':'בוקר+תגבור','15:00':'ערב+תגבור','20:00':'ערב','23:00':'לילה'};
+const BAND_IDX={n:0,m:1,e:2,r:3};
+
+const store=(()=>{let mem={},ok=true;try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){ok=false;}
+  return{get(k,d){try{if(!ok)return k in mem?mem[k]:d;const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+    set(k,v){try{if(!ok){mem[k]=v;return;}localStorage.setItem(k,JSON.stringify(v));}catch(e){mem[k]=v;}}};})();
+
+const $=id=>document.getElementById(id);
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('toasts').appendChild(e);setTimeout(()=>e.remove(),2600);}
+
+const state={user:'',dayType:'weekday',hour:'12:00',rows:[],currentMode:'daily'};
+
+function getAutoNearestHour() {
+  const h = new Date().getHours();
+  if (h >= 23 || h < 7) return '23:00';
+  if (h >= 7 && h < 12) return '07:00';
+  if (h >= 12 && h < 15) return '12:00';
+  if (h >= 15 && h < 20) return '15:00';
+  if (h >= 20 && h < 23) return '20:00';
+  return '12:00';
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const daysHe = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+  $('liveDate').textContent = `${daysHe[now.getDay()]}, ${now.toLocaleDateString('he-IL')}`;
+  $('liveTime').textContent = now.toLocaleTimeString('he-IL');
+
+  const nowHour = getAutoNearestHour();
+  $('currentShiftText').textContent = `${nowHour} (${HOUR_NAMES[nowHour]})`;
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+
+function reqParts(region,hour,dayType){
+  const d=STD[dayType||state.dayType][region];
+  let base=0, reinf=0;
+  HOUR_BANDS[hour].forEach(b=>{
+    const v=d[BAND_IDX[b]]||0;
+    if(b==='r') reinf+=v;
+    else base+=v;
+  });
+  return { base, reinf, total: base + reinf };
+}
+
+function login(){
+  const n=$('username').value.trim();
+  if(n.length<2){$('loginHint').textContent='נא להזין שם תקין';return;}
+  state.user=n;store.set('mda101_user',n);enterApp();
+}
+
+function enterApp(){
+  $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');
+  $('uname').textContent=state.user;$('uav').textContent=(state.user[0]||'?').toUpperCase();
+  if(!$('shiftDate').value)$('shiftDate').valueAsDate=new Date();
+  state.hour = getAutoNearestHour();
+  onDate();
+}
+
+function logout(){store.set('mda101_user','');state.user='';$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');}
+window.addEventListener('load',()=>{const u=store.get('mda101_user','');if(u){state.user=u;enterApp();}});
+
+function onDate(){
+  const d=$('shiftDate').valueAsDate;
+  if(d){const g=d.getDay();$('dayType').value=g===5?'friday':g===6?'saturday':'weekday';}
+  onDay();
+}
+function onDay(){state.dayType=$('dayType').value;loadHour();}
+function selectHour(h){state.hour=h;loadHour();}
+
+function draftKey(h){return `${$('shiftDate').value}|${state.dayType}|${h||state.hour}`;}
+
+function loadHour(){
+  const drafts=store.get('mda101_drafts',{}),draft=drafts[draftKey()]||{act:{},note:''};
+  state.rows=REGIONS.map(region=>{
+    const p=reqParts(region,state.hour);
+    const act=region in draft.act?draft.act[region]:'';
+    return{region, reqBase:p.base, reqReinf:p.reinf, totalReq:p.total, act};
+  });
+  $('note').value=draft.note||'';
+  renderHours();renderSummary();renderRows();
+}
+
+function renderHours(){
+  const autoNow = getAutoNearestHour();
+  $('hours').innerHTML=HOURS.map(h=>{
+    let totalReq=0;
+    REGIONS.forEach(r=>{ totalReq += reqParts(r,h).total; });
+    const isNow = (h === autoNow);
+    const isSelected = (h === state.hour);
+    return `<div class="hourcard ${isSelected?'on':''} ${isNow?'is-now':''}" onclick="selectHour('${h}')">
+      ${isNow ? '<span class="now-badge">עכשיו</span>' : ''}
+      <div class="hh">${h}</div>
+      <div class="rq">תקן ${totalReq}</div>
+    </div>`;
+  }).join('');
+}
+
+function chip(r){
+  const act = r.act===''? 0 : (+r.act||0);
+  const diff = act - r.totalReq;
+  if(diff < 0) return `<span class="chip short">חוסר ${Math.abs(diff)}</span>`;
+  if(diff > 0) return `<span class="chip surp">עודף ${diff}</span>`;
+  return `<span class="chip bal">מאוזן</span>`;
+}
+
+function renderRows(){
+  $('regionsList').innerHTML=state.rows.map((r,i)=>{
+    const reinfDisplay = r.reqReinf > 0 ? `<div class="reinftag">תגבור: ${r.reqReinf}</div>` : '';
+    return `<div class="rrow">
+      <div class="rname">${r.region}</div>
+      <div class="rfield">
+        <span>תקן</span>
+        <div class="reqval num">${r.reqBase}</div>
+        ${reinfDisplay}
+      </div>
+      <div class="rfield">
+        <span>מאויש</span>
+        <input class="num" type="number" min="0" value="${r.act===''?'':r.act}" placeholder="0" oninput="setAct(${i},this.value)">
+      </div>
+      <div id="chip_${i}">${chip(r)}</div>
+    </div>`;
+  }).join('');
+}
+
+function setAct(i,v){
+  state.rows[i].act=v===''?'':Math.max(0,parseInt(v)||0);
+  $('chip_'+i).innerHTML=chip(state.rows[i]);
+  saveDraft();renderSummary();
+}
+
+function resetActuals(){
+  state.rows.forEach(r=>r.act='');$('note').value='';
+  saveDraft();renderRows();renderSummary();toast('הנתונים אופסו');
+}
+
+function saveDraft(){
+  const drafts=store.get('mda101_drafts',{});const act={};
+  state.rows.forEach(r=>{if(r.act!=='')act[r.region]=r.act;});
+  drafts[draftKey()]={act,note:$('note').value};
+  store.set('mda101_drafts',drafts);
+}
+
+function totals(){
+  let req=0,act=0,short=0,surp=0;
+  state.rows.forEach(r=>{
+    req += r.totalReq;
+    const a = r.act===''? 0 : (+r.act||0);
+    act += a;
+    const g = a - r.totalReq;
+    if(g<0) short += -g;
+    else if(g>0) surp += g;
+  });
+  return {req, act, short, surp};
+}
+
+function renderSummary(){
+  const t=totals();
+  const pct=t.req?Math.round(t.act/t.req*100):0;
+  $('summary').innerHTML=`
+    <div class="top">
+      <h3>סיכום בשעה <b>${state.hour}</b> (${HOUR_NAMES[state.hour]})</h3>
+      <div class="fillpct">${pct}%</div>
+    </div>
+    <div class="track">
+      <i style="width:${Math.min(100,pct)}%;background:var(--brand)"></i>
+    </div>
+    <div class="sgrid">
+      <div class="b"><div class="n">${t.req}</div><div class="l">תקן</div></div>
+      <div class="b"><div class="n">${t.act}</div><div class="l">מאויש</div></div>
+      <div class="b sh"><div class="n">${t.short}</div><div class="l">חוסר</div></div>
+      <div class="b su"><div class="n">${t.surp}</div><div class="l">עודף</div></div>
+    </div>`;
+}
+
+function generateReport(){
+  const t=totals();
+  let txt=`📌 *דיווח איוש ארצי — תקן 101*\n`;
+  txt+=`📅 תאריך: ${$('shiftDate').value} | שעת בדיקה: ${state.hour}\n`;
+  txt+=`👤 מדווח: ${state.user}\n\n`;
+  txt+=`📊 *סה"כ ארצי:* ${t.act}/${t.req} תורנים פעילים\n\n`;
+  
+  txt+=`*פירוט לפי מרחבים:*\n`;
+  state.rows.forEach(r=>{
+    const a=r.act===''?'0':r.act;
+    const diff=a-r.totalReq;
+    let st="✅ מאוזן";
+    if(diff<0) st=`🔴 חוסר ${Math.abs(diff)}`;
+    else if(diff>0) st=`🔵 עודף ${diff}`;
+    
+    let reinfText = r.reqReinf > 0 ? ` (תקן ${r.reqBase} + תגבור ${r.reqReinf})` : ` (תקן ${r.reqBase})`;
+    txt+=`• ${r.region}: ${a} מתוך ${r.totalReq}${reinfText} -> ${st}\n`;
+  });
+
+  if($('note').value.trim()) txt+=`\n📝 *הערות:* ${$('note').value.trim()}`;
+
+  $('reportText').textContent=txt;
+  $('reportCard').classList.remove('hidden');
+}
+
+function copyReport(){
+  if($('reportCard').classList.contains('hidden')) generateReport();
+  navigator.clipboard.writeText($('reportText').textContent);
+  toast('הדיווח הועתק בהצלחה!','ok');
+}
+
+/* --- פונקציות יצוא (Excel & PDF) --- */
+function exportExcel(){
+  let csv = "מרחב,תקן בסיס,תגבור,סהכ תקן,מאויש בפועל,הפרש\n";
+  state.rows.forEach(r=>{
+    const act = r.act===''? 0 : (+r.act||0);
+    const diff = act - r.totalReq;
+    csv += `${r.region},${r.reqBase},${r.reqReinf},${r.totalReq},${act},${diff}\n`;
+  });
+  
+  const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `mda_101_${$('shiftDate').value}_${state.hour}.csv`;
+  a.click();
+  toast('קובץ Excel יוצא בהצלחה','ok');
+}
+
+function exportPDF(){
+  const t = totals();
+  let printWin = window.open('', '', 'width=800,height=600');
+  let html = `
+    <html dir="rtl">
+    <head><title>דוח איוש 101 - ${$('shiftDate').value}</title>
+    <style>
+      body{font-family:sans-serif;padding:20px;direction:rtl;}
+      h2{color:#c53030;}
+      table{width:100%;border-collapse:collapse;margin-top:15px;}
+      th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+      th{background:#f2f2f2;}
+    </style>
+    </head>
+    <body>
+      <h2>תקן 101 - דוח איוש ארצי</h2>
+      <p><b>תאריך:</b> ${$('shiftDate').value} | <b>שעת בדיקה:</b> ${state.hour} | <b>מדווח:</b> ${state.user}</p>
+      <p><b>סה"כ תקן:</b> ${t.req} | <b>מאויש בפועל:</b> ${t.act} | <b>חוסר:</b> ${t.short} | <b>עודף:</b> ${t.surp}</p>
+      <table>
+        <tr><th>מרחב</th><th>תקן בסיס</th><th>תגבור</th><th>סה"כ תקן</th><th>מאויש</th><th>סטטוס</th></tr>`;
+        
+  state.rows.forEach(r=>{
+    const act = r.act===''? 0 : (+r.act||0);
+    const diff = act - r.totalReq;
+    let st = diff === 0 ? 'מאוזן' : (diff < 0 ? `חוסר ${Math.abs(diff)}` : `עודף ${diff}`);
+    html += `<tr><td>${r.region}</td><td>${r.reqBase}</td><td>${r.reqReinf}</td><td>${r.totalReq}</td><td>${act}</td><td>${st}</td></tr>`;
+  });
+
+  html += `</table></body></html>`;
+  printWin.document.write(html);
+  printWin.document.close();
+  printWin.print();
+}
+
+/* --- תצוגות מרוכזות (שבועי / חודשי) --- */
+function switchView(mode) {
+  state.currentMode = mode;
+  $('btnViewDaily').classList.toggle('active', mode==='daily');
+  $('btnViewWeekly').classList.toggle('active', mode==='weekly');
+  $('btnViewMonthly').classList.toggle('active', mode==='monthly');
+
+  if(mode === 'daily') {
+    $('viewDaily').classList.remove('hidden');
+    $('viewAggregated').classList.add('hidden');
+  } else {
+    $('viewDaily').classList.add('hidden');
+    $('viewAggregated').classList.remove('hidden');
+    renderAggregatedView(mode);
+  }
+}
+
+function renderAggregatedView(mode) {
+  $('aggTitle').textContent = mode === 'weekly' ? 'תצוגה מרוכזת שבועית' : 'תצוגה מרוכזת חודשית';
+  const drafts = store.get('mda101_drafts', {});
+  
+  let html = `<table class="agg-table">
+    <thead><tr><th>תאריך / שעה</th><th>תקן סה"כ</th><th>מאויש סה"כ</th><th>סטטוס ארצי</th></tr></thead>
+    <tbody>`;
+
+  let keys = Object.keys(drafts);
+  if(keys.length === 0) {
+    html += `<tr><td colspan="4">אין נתונים שמורים במערכת.</td></tr>`;
+  } else {
+    keys.forEach(k => {
+      const parts = k.split('|');
+      const dr = drafts[k];
+      let req = 0, act = 0;
+      REGIONS.forEach(r => {
+        req += reqParts(r, parts[2], parts[1]).total;
+        if(dr.act && dr.act[r]) act += (+dr.act[r]||0);
+      });
+      const diff = act - req;
+      let st = diff === 0 ? '✅ מאוזן' : (diff < 0 ? `🔴 חוסר ${Math.abs(diff)}` : `🔵 עודף ${diff}`);
+      html += `<tr><td>${parts[0]} (${parts[2]})</td><td>${req}</td><td>${act}</td><td>${st}</td></tr>`;
+    });
+  }
+
+  html += `</tbody></table>`;
+  $('aggContent').innerHTML = html;
+}
+</script>
+</body>
+</html>
